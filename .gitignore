@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+
+# Build artifacts
+*.tsbuildinfo
+.vercel
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
