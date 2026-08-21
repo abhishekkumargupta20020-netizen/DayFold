@@ -240,3 +240,20 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== Skip link (a11y; kept CSP-safe — no inline handlers) ===== */
+.df-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 99999;
+  padding: 8px 16px;
+  background: #10b981;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.df-skip-link:focus {
+  left: 16px;
+}

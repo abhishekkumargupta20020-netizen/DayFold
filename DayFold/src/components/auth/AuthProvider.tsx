@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase } from '../../lib/supabase'
+import { lockRemaining, registerFailure, registerSuccess, formatLock } from '../../lib/loginThrottle'
 import {
   login as apiLogin,
   signup as apiSignup,
@@ -13,6 +14,11 @@ import {
 } from '../../services/auth'
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
+
+/** Sign the user out after this much inactivity. */
+const IDLE_TIMEOUT_MS = 30 * 60_000
+const IDLE_CHECK_INTERVAL_MS = 30_000
+const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'click', 'scroll', 'touchstart'] as const
 
 interface AuthContextValue {
   status: AuthStatus
@@ -67,8 +73,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login: AuthContextValue['login'] = async (input) => {
+    const remaining = lockRemaining(input.email)
+    if (remaining > 0) {
+      return `Too many failed attempts. Try again in ${formatLock(remaining)}.`
+    }
     const result = await apiLogin(input)
-    if (!result.ok) return result.error
+    if (!result.ok) {
+      const lockedMs = registerFailure(input.email)
+      return lockedMs
+        ? `Too many failed attempts. Locked for ${formatLock(lockedMs)}.`
+        : result.error
+    }
+    registerSuccess(input.email)
     return null
   }
 
@@ -88,6 +104,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout: AuthContextValue['logout'] = async () => {
     await apiLogout()
   }
+
+  // Auto-sign-out after prolonged inactivity while authenticated.
+  const lastActivity = useRef(Date.now())
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    lastActivity.current = Date.now()
+    const markActive = () => {
+      lastActivity.current = Date.now()
+    }
+    for (const evt of ACTIVITY_EVENTS) {
+      window.addEventListener(evt, markActive, { passive: true })
+    }
+    const timer = window.setInterval(() => {
+      if (Date.now() - lastActivity.current >= IDLE_TIMEOUT_MS) {
+        void supabase.auth.signOut()
+      }
+    }, IDLE_CHECK_INTERVAL_MS)
+    return () => {
+      for (const evt of ACTIVITY_EVENTS) {
+        window.removeEventListener(evt, markActive)
+      }
+      window.clearInterval(timer)
+    }
+  }, [status])
 
   return (
     <AuthContext.Provider
