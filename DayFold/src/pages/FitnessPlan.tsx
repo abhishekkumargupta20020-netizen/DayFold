@@ -8,8 +8,8 @@ import { Input } from '../components/ui/fields'
 import { ExerciseFigure } from '../components/features/ExerciseFigure'
 import { MealFigure } from '../components/features/MealFigure'
 import { FitnessCalculator } from '../components/features/FitnessCalculator'
-import { INDIAN_DIET, DIET_TIPS, defaultDay } from '../lib/fitnessData'
-import type { CustomExercise, PlanDayCustom } from '../lib/fitnessData'
+import { INDIAN_DIET, DIET_TIPS, defaultDay, defaultMealItems } from '../lib/fitnessData'
+import type { CustomExercise, PlanDayCustom, CustomDietItem } from '../lib/fitnessData'
 import { WEEKDAYS, today, weekdayOf } from '../lib/date'
 import { uid } from '../lib/ids'
 
@@ -51,8 +51,35 @@ export function FitnessPlan() {
   }
 
   const resetAll = () => {
-    actions.updateSettings({ customPlan: undefined })
+    actions.updateSettings({ customPlan: undefined, customDiet: undefined })
     setEditing(false)
+  }
+
+  const customDiet = state.settings.customDiet ?? {}
+  const mealItemsFor = (mealId: string): CustomDietItem[] => customDiet[mealId] ?? defaultMealItems(mealId)
+  const isMealCustomized = (mealId: string) => customDiet[mealId] !== undefined
+  const hasCustomDiet = Object.keys(customDiet).length > 0
+
+  const setMeal = (mealId: string, items: CustomDietItem[]) => {
+    actions.updateSettings({ customDiet: { ...customDiet, [mealId]: items } })
+  }
+
+  const addDietItem = (mealId: string) => {
+    setMeal(mealId, [...mealItemsFor(mealId), { id: uid('di'), name: '', protein: 0, portion: '' }])
+  }
+
+  const updateDietItem = (mealId: string, itemId: string, patch: Partial<CustomDietItem>) => {
+    setMeal(mealId, mealItemsFor(mealId).map((it) => (it.id === itemId ? { ...it, ...patch } : it)))
+  }
+
+  const removeDietItem = (mealId: string, itemId: string) => {
+    setMeal(mealId, mealItemsFor(mealId).filter((it) => it.id !== itemId))
+  }
+
+  const resetMeal = (mealId: string) => {
+    const next = { ...customDiet }
+    delete next[mealId]
+    actions.updateSettings({ customDiet: next })
   }
 
   const todayPlan = dayPlan(todayIdx)
@@ -68,16 +95,16 @@ export function FitnessPlan() {
           </div>
         </div>
         <div className="df-pagehead__actions">
-          {tab === 'workouts' && (
+          {(tab === 'workouts' || tab === 'diet') && (
             <>
-              {editing && hasCustom && (
+              {editing && (hasCustom || hasCustomDiet) && (
                 <Button size="sm" variant="ghost" onClick={resetAll}>
                   <RotateCcw size={14} /> Restore defaults
                 </Button>
               )}
               <Button size="sm" variant={editing ? 'primary' : 'secondary'} onClick={() => setEditing((v) => !v)}>
                 {editing ? <Check size={14} /> : <Pencil size={14} />}
-                {editing ? 'Done' : 'Edit plan'}
+                {editing ? 'Done' : tab === 'workouts' ? 'Edit plan' : 'Edit diet'}
               </Button>
             </>
           )}
@@ -239,7 +266,9 @@ export function FitnessPlan() {
       {tab === 'diet' && (
         <>
           <div className="df-grid df-grid--2" style={{ marginBottom: 'var(--sp-4)' }}>
-            {INDIAN_DIET.map((meal, i) => (
+            {INDIAN_DIET.map((meal, i) => {
+              const items = mealItemsFor(meal.id)
+              return (
               <div
                 key={meal.id}
                 className="df-card df-enter"
@@ -252,25 +281,94 @@ export function FitnessPlan() {
                   </span>
                   <Badge tone="neutral">{meal.time}</Badge>
                 </div>
-                <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
-                  {meal.items.map((item) => (
-                    <li key={item.name} style={{ display: 'grid', gap: 3 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                        <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <Leaf size={12} aria-label="Vegetarian" style={{ color: item.veg === false ? 'var(--color-faint)' : '#10b981', flexShrink: 0 }} />
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
-                        </span>
-                        <Badge tone={item.protein >= 18 ? 'success' : 'neutral'}>{item.protein}g protein</Badge>
+                {editing ? (
+                  <div className="df-stack" style={{ gap: 12 }}>
+                    {items.map((item) => (
+                      <div key={item.id} className="df-stack" style={{ gap: 4 }}>
+                        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                          <button
+                            className="df-iconbtn df-iconbtn--sm"
+                            aria-label={item.veg === false ? 'Mark as vegetarian' : 'Mark as non-vegetarian'}
+                            onClick={() => updateDietItem(meal.id, item.id, { veg: item.veg === false })}
+                            style={{ color: item.veg === false ? 'var(--color-faint)' : '#10b981', flexShrink: 0 }}
+                          >
+                            <Leaf size={13} />
+                          </button>
+                          <Input
+                            value={item.name}
+                            onChange={(e) => updateDietItem(meal.id, item.id, { name: e.target.value })}
+                            placeholder="Food item"
+                            aria-label="Food item"
+                            style={{ flex: 1, minWidth: 0 }}
+                          />
+                          <button
+                            className="df-iconbtn df-iconbtn--sm"
+                            aria-label="Remove item"
+                            onClick={() => removeDietItem(meal.id, item.id)}
+                            style={{ color: 'var(--color-faint)', flexShrink: 0 }}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                        <div style={{ display: 'flex', gap: 6, paddingLeft: 28 }}>
+                          <Input
+                            type="number"
+                            min={0}
+                            value={item.protein}
+                            onChange={(e) => {
+                              const n = parseInt(e.target.value, 10)
+                              updateDietItem(meal.id, item.id, { protein: Number.isNaN(n) ? 0 : n })
+                            }}
+                            placeholder="0"
+                            aria-label="Protein grams"
+                            style={{ width: 76, flexShrink: 0 }}
+                          />
+                          <Input
+                            value={item.portion}
+                            onChange={(e) => updateDietItem(meal.id, item.id, { portion: e.target.value })}
+                            placeholder="Portion (raw weight)"
+                            aria-label="Portion"
+                            style={{ flex: 1, minWidth: 0 }}
+                          />
+                        </div>
                       </div>
-                      <div className="text-caption text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, paddingLeft: 18 }}>
-                        <Scale size={11} style={{ flexShrink: 0, opacity: 0.7 }} />
-                        <span>{item.portion}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                    ))}
+                    <Button size="xs" variant="ghost" onClick={() => addDietItem(meal.id)}>
+                      <Plus size={13} /> Add item
+                    </Button>
+                    {isMealCustomized(meal.id) && (
+                      <button className="df-linkbtn" onClick={() => resetMeal(meal.id)} style={{ justifySelf: 'start' }}>
+                        <RotateCcw size={11} style={{ verticalAlign: -1 }} /> Reset this meal
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
+                    {items.filter((item) => item.name.trim()).map((item) => (
+                      <li key={item.id} style={{ display: 'grid', gap: 3 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                          <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                            <Leaf size={12} aria-label="Vegetarian" style={{ color: item.veg === false ? 'var(--color-faint)' : '#10b981', flexShrink: 0 }} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
+                          </span>
+                          <Badge tone={item.protein >= 18 ? 'success' : 'neutral'}>{item.protein}g protein</Badge>
+                        </div>
+                        <div className="text-caption text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, paddingLeft: 18 }}>
+                          <Scale size={11} style={{ flexShrink: 0, opacity: 0.7 }} />
+                          <span>{item.portion}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!editing && isMealCustomized(meal.id) && (
+                  <span className="text-caption text-muted" style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Pencil size={10} /> customized
+                  </span>
+                )}
               </div>
-            ))}
+              )
+            })}
           </div>
 
           <div className="df-card df-enter" style={{ padding: 'var(--sp-5)', display: 'flex', gap: 12, animationDelay: '320ms' }}>

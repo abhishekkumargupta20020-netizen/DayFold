@@ -191,3 +191,28 @@ export function defaultDay(d: number): PlanDayCustom {
     exercises: def.exercises.map((e) => ({ id: `ex_${d}_${e.name.replace(/\W+/g, '').slice(0, 12)}`, name: e.name, sets: e.sets })),
   }
 }
+
+/** A single food item in a user-customized diet meal. */
+export interface CustomDietItem {
+  id: string
+  name: string
+  protein: number
+  portion: string
+  veg?: boolean
+}
+
+/** User-customized diet, keyed by meal id ('breakfast' | 'lunch' | 'snacks' | 'dinner'). */
+export type CustomDiet = Record<string, CustomDietItem[]>
+
+/** Materialize the built-in items of a meal as editable rows. */
+export function defaultMealItems(mealId: string): CustomDietItem[] {
+  const meal = INDIAN_DIET.find((m) => m.id === mealId)
+  if (!meal) return []
+  return meal.items.map((it) => ({
+    id: `di_${mealId}_${it.name.replace(/\W+/g, '').slice(0, 12)}`,
+    name: it.name,
+    protein: it.protein,
+    portion: it.portion,
+    veg: it.veg,
+  }))
+}

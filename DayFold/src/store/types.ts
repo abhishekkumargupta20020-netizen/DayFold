@@ -1,6 +1,6 @@
 import type { ISO } from '../lib/date'
 import type { FitnessProfile } from '../lib/calculators'
-import type { CustomPlan } from '../lib/fitnessData'
+import type { CustomPlan, CustomDiet } from '../lib/fitnessData'
 
 export type Priority = 'high' | 'medium' | 'low'
 export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly'
@@ -105,6 +105,8 @@ export interface Settings {
   fitnessProfile?: FitnessProfile
   /** User-customized weekly workout plan (missing days fall back to defaults). */
   customPlan?: CustomPlan
+  /** User-customized Indian diet items (missing meals fall back to defaults). */
+  customDiet?: CustomDiet
 }
 
 export interface AppState {
