@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Check, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Check, Sparkles, Dumbbell, Salad } from 'lucide-react'
 import { useStore } from '../store/store'
 import { Button } from '../components/ui/Button'
 import { Input, Field } from '../components/ui/fields'
 import { HABIT_ICONS, HabitIcon } from '../components/common/HabitIcon'
 import { monthKey, today } from '../lib/date'
 import { CHANNEL_IDS, CHANNEL_META, HABIT_COLORS, HABIT_PALETTE } from '../lib/constants'
+import { FITNESS_WEEK, INDIAN_DIET } from '../lib/fitnessData'
+import { navigate } from '../router'
 import type { NotificationChannel } from '../store/types'
 
 const STEPS = ['Welcome', 'Focus', 'Habits', 'Goals', 'Reminders', 'Done']
@@ -262,6 +264,35 @@ export function Onboarding() {
             <p className="text-body text-secondary" style={{ textAlign: 'center' }}>
               {habits.length} habit{habits.length === 1 ? '' : 's'} ready · {Object.values(targets).filter((t) => t > 0).length} goals set · {channels.length + 1} notification channel{channels.length === 0 ? '' : 's'}
             </p>
+            {areas.includes('Fitness') && (
+              <div className="df-card" style={{ padding: 'var(--sp-4)', display: 'flex', flexDirection: 'column', gap: 10, borderColor: 'var(--color-primary)', textAlign: 'left' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 650 }}>
+                  <span style={{ color: 'var(--color-primary)', display: 'inline-flex' }}><Dumbbell size={16} /></span>
+                  Since you picked Fitness, here's your starter plan
+                </div>
+                <div className="text-small text-secondary">
+                  {FITNESS_WEEK.map((d) => (
+                    <div key={d.day} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                      <span>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.day]}</span>
+                      <span style={{ flex: 1, borderBottom: '1px dashed var(--color-border)', margin: 'auto 6px' }} />
+                      <span>{d.focus.split(' — ')[1]}</span>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: 'var(--color-muted)' }}>
+                    <span>Sun</span>
+                    <span style={{ flex: 1, borderBottom: '1px dashed var(--color-border)', margin: 'auto 6px' }} />
+                    <span>Rest &amp; recovery</span>
+                  </div>
+                </div>
+                <div className="text-small text-secondary" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ color: '#10b981', display: 'inline-flex' }}><Salad size={14} /></span>
+                  Plus an Indian high-protein meal guide — {INDIAN_DIET[0].items[0].name.toLowerCase()} to start your day.
+                </div>
+                <Button variant="secondary" onClick={() => { finish(); navigate('fitness') }}>
+                  View your full fitness plan
+                </Button>
+              </div>
+            )}
             <p className="text-caption text-muted" style={{ textAlign: 'center' }}>Your data stays on this device.</p>
           </Step>
         )}

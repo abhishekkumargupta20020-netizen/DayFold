@@ -7,6 +7,7 @@ export type RouteName =
   | 'calendar'
   | 'notes'
   | 'goals'
+  | 'fitness'
   | 'analytics'
   | 'settings'
   | 'onboarding'
@@ -20,6 +21,7 @@ export const ROUTES: { name: RouteName; label: string }[] = [
   { name: 'calendar', label: 'Calendar' },
   { name: 'notes', label: 'Notes' },
   { name: 'goals', label: 'Goals' },
+  { name: 'fitness', label: 'Fitness Plan' },
   { name: 'analytics', label: 'Analytics' },
   { name: 'settings', label: 'Settings' },
   { name: 'landing', label: 'Landing' },
@@ -35,6 +37,7 @@ function parse(hash: string): RouteName {
     'calendar',
     'notes',
     'goals',
+    'fitness',
     'analytics',
     'settings',
     'onboarding',

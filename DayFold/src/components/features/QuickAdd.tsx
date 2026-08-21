@@ -9,6 +9,7 @@ import { useStore } from '../../store/store'
 import { useToast } from '../ui/Toast'
 import { monthKey, monthStart, today } from '../../lib/date'
 import { HABIT_PALETTE } from '../../lib/constants'
+import { navigate } from '../../router'
 import type { NoteKind, NotificationChannel, Repeat } from '../../store/types'
 import type { TaskDraft } from './TaskForm'
 
@@ -161,6 +162,7 @@ export function HabitForm({ onDone, initial }: {
   initial?: { name?: string; icon?: string; color?: string }
 }) {
   const { actions } = useStore()
+  const { toast } = useToast()
   const [name, setName] = useState(initial?.name ?? '')
   const [icon, setIcon] = useState(initial?.icon ?? 'Dumbbell')
   const [color, setColor] = useState(initial?.color ?? HABIT_PALETTE[0].color)
@@ -170,6 +172,10 @@ export function HabitForm({ onDone, initial }: {
     setTouched(true)
     if (name.trim() === '') return
     actions.addHabit({ name: name.trim(), icon, color, archived: false })
+    if (/exercis|workout|gym|fitness/i.test(name)) {
+      toast('Exercise selected — showing your weekly plan & diet')
+      navigate('fitness')
+    }
     onDone()
   }
 

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   StickyNote,
   Target,
+  Dumbbell,
   BarChart3,
   Settings,
   Plus,
@@ -23,6 +24,7 @@ const MAIN_NAV = [
 ] as const
 
 const SECONDARY_NAV = [
+  { name: 'fitness', label: 'Fitness Plan', icon: Dumbbell },
   { name: 'goals', label: 'Goals', icon: Target },
   { name: 'analytics', label: 'Analytics', icon: BarChart3 },
   { name: 'settings', label: 'Settings', icon: Settings },

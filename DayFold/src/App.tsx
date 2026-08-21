@@ -19,6 +19,7 @@ import { Tasks } from './pages/Tasks'
 import { CalendarPage } from './pages/CalendarPage'
 import { Notes } from './pages/Notes'
 import { Goals } from './pages/Goals'
+import { FitnessPlan } from './pages/FitnessPlan'
 import { Analytics } from './pages/Analytics'
 import { Settings } from './pages/Settings'
 import { LandingPage } from './pages/LandingPage'
@@ -105,6 +106,7 @@ function Shell() {
             {route === 'calendar' && <CalendarPage />}
             {route === 'notes' && <Notes onQuickAdd={openAdd} />}
             {route === 'goals' && <Goals />}
+            {route === 'fitness' && <FitnessPlan />}
             {route === 'analytics' && <Analytics />}
             {route === 'settings' && <Settings />}
             {route === 'landing' && <LandingPage />}
