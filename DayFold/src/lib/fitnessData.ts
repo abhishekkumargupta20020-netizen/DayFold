@@ -86,6 +86,8 @@ export interface DietItem {
   /** Approximate protein per serving, in grams. */
   protein: number
   veg?: boolean
+  /** Raw ingredients and quantities used to hit the protein figure. */
+  portion: string
 }
 
 export interface MealSection {
@@ -102,11 +104,11 @@ export const INDIAN_DIET: MealSection[] = [
     label: 'Breakfast',
     time: '7 – 9 AM',
     items: [
-      { name: 'Moong dal chilla with mint chutney', protein: 18, veg: true },
-      { name: 'Paneer bhurji with 2 multigrain rotis', protein: 22, veg: true },
-      { name: 'Besan chilla with a bowl of curd', protein: 16, veg: true },
-      { name: 'Vegetable poha with peanuts & sprouts', protein: 14, veg: true },
-      { name: 'Egg bhurji with 2 whole-wheat toasts', protein: 20 },
+      { name: 'Moong dal chilla with mint chutney', protein: 18, veg: true, portion: '100 g moong dal (dry, soaked & ground) + spices' },
+      { name: 'Paneer bhurji with 2 multigrain rotis', protein: 22, veg: true, portion: '100 g paneer + 2 rotis (60 g atta)' },
+      { name: 'Besan chilla with a bowl of curd', protein: 16, veg: true, portion: '80 g besan + 150 g curd' },
+      { name: 'Vegetable poha with peanuts & sprouts', protein: 14, veg: true, portion: '60 g poha + 30 g peanuts + 50 g moong sprouts' },
+      { name: 'Egg bhurji with 2 whole-wheat toasts', protein: 20, portion: '3 eggs + 2 slices whole-wheat bread' },
     ],
   },
   {
@@ -114,11 +116,11 @@ export const INDIAN_DIET: MealSection[] = [
     label: 'Lunch',
     time: '1 – 2 PM',
     items: [
-      { name: 'Dal tadka + brown rice + salad', protein: 20, veg: true },
-      { name: 'Rajma + rice with cucumber salad', protein: 18, veg: true },
-      { name: 'Grilled paneer tikka + roti + sabzi', protein: 24, veg: true },
-      { name: 'Chicken curry (low oil) + 2 rotis', protein: 28 },
-      { name: 'Fish curry + brown rice', protein: 26 },
+      { name: 'Dal tadka + brown rice + salad', protein: 20, veg: true, portion: '80 g toor/moong dal (dry) + 70 g brown rice (dry)' },
+      { name: 'Rajma + rice with cucumber salad', protein: 18, veg: true, portion: '80 g rajma (dry) + 70 g rice (dry)' },
+      { name: 'Grilled paneer tikka + roti + sabzi', protein: 24, veg: true, portion: '120 g paneer + 1 roti (30 g atta)' },
+      { name: 'Chicken curry (low oil) + 2 rotis', protein: 28, portion: '120 g chicken breast + 2 rotis (60 g atta)' },
+      { name: 'Fish curry + brown rice', protein: 26, portion: '150 g fish (rohu/katla) + 70 g brown rice (dry)' },
     ],
   },
   {
@@ -126,12 +128,12 @@ export const INDIAN_DIET: MealSection[] = [
     label: 'Evening Snacks',
     time: '4 – 6 PM',
     items: [
-      { name: 'Roasted chana', protein: 13, veg: true },
-      { name: 'Sprouts chaat with lemon & onion', protein: 15, veg: true },
-      { name: 'Peanut butter on whole-wheat toast', protein: 12, veg: true },
-      { name: 'Chaas / buttermilk with roasted cumin', protein: 8, veg: true },
-      { name: 'Sattu drink with lemon', protein: 10, veg: true },
-      { name: 'Boiled eggs (2) or paneer cubes', protein: 12 },
+      { name: 'Roasted chana', protein: 12, veg: true, portion: '60 g roasted chana' },
+      { name: 'Sprouts chaat with lemon & onion', protein: 15, veg: true, portion: '150 g moong sprouts' },
+      { name: 'Peanut butter on whole-wheat toast', protein: 12, veg: true, portion: '2 tbsp peanut butter (32 g) + 2 slices bread' },
+      { name: 'Chaas / buttermilk with roasted cumin', protein: 7, veg: true, portion: '300 ml (whipped from 200 g curd)' },
+      { name: 'Sattu drink with lemon', protein: 8, veg: true, portion: '35 g sattu powder + lemon + water' },
+      { name: 'Boiled eggs (2) or paneer cubes', protein: 12, portion: '2 eggs (or 60 g paneer)' },
     ],
   },
   {
@@ -139,11 +141,11 @@ export const INDIAN_DIET: MealSection[] = [
     label: 'Dinner',
     time: '8 – 9 PM',
     items: [
-      { name: 'Paneer tikka with sautéed veggies', protein: 20, veg: true },
-      { name: 'Dal palak + 2 rotis', protein: 17, veg: true },
-      { name: 'Soya chunk curry + roti', protein: 26, veg: true },
-      { name: 'Dal khichdi with curd', protein: 16, veg: true },
-      { name: 'Tandoori chicken + salad', protein: 27 },
+      { name: 'Paneer tikka with sautéed veggies', protein: 20, veg: true, portion: '110 g paneer + capsicum & onion' },
+      { name: 'Dal palak + 2 rotis', protein: 17, veg: true, portion: '50 g dal (dry) + spinach + 2 rotis (60 g atta)' },
+      { name: 'Soya chunk curry + roti', protein: 26, veg: true, portion: '45 g soya chunks (dry) + 1 roti' },
+      { name: 'Dal khichdi with curd', protein: 15, veg: true, portion: '30 g moong dal + 30 g rice + 150 g curd' },
+      { name: 'Tandoori chicken + salad', protein: 27, portion: '130 g chicken breast + mixed salad' },
     ],
   },
 ]
@@ -153,4 +155,39 @@ export const DIET_TIPS = [
   'Aim for roughly 1.2–1.6 g of protein per kg of body weight daily.',
   'Steam, roast or grill instead of deep-frying to keep meals light.',
   'Curd and buttermilk aid digestion and add extra protein.',
+  'Portions list dry/raw weights — dal, rice and chana roughly double once cooked.',
 ]
+
+/** A single exercise row in a user-customized plan day. */
+export interface CustomExercise {
+  id: string
+  name: string
+  sets: string
+}
+
+/** One editable plan day (0 = Monday … 5 = Saturday, 6 = Sunday). */
+export interface PlanDayCustom {
+  focus: string
+  duration: string
+  exercises: CustomExercise[]
+}
+
+/** User-customized weekly plan, keyed by day index. Missing keys fall back to defaults. */
+export type CustomPlan = Record<number, PlanDayCustom>
+
+export const DEFAULT_SUNDAY: PlanDayCustom = {
+  focus: 'Rest & recovery',
+  duration: '—',
+  exercises: [],
+}
+
+/** Materialize a full editable day from the built-in defaults. */
+export function defaultDay(d: number): PlanDayCustom {
+  if (d === 6) return { ...DEFAULT_SUNDAY, exercises: [] }
+  const def = FITNESS_WEEK[d]
+  return {
+    focus: def.focus,
+    duration: def.duration,
+    exercises: def.exercises.map((e) => ({ id: `ex_${d}_${e.name.replace(/\W+/g, '').slice(0, 12)}`, name: e.name, sets: e.sets })),
+  }
+}

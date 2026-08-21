@@ -1,4 +1,6 @@
 import type { ISO } from '../lib/date'
+import type { FitnessProfile } from '../lib/calculators'
+import type { CustomPlan } from '../lib/fitnessData'
 
 export type Priority = 'high' | 'medium' | 'low'
 export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly'
@@ -99,6 +101,10 @@ export interface Settings {
   onboarded: boolean
   channels: Record<NotificationChannel, ChannelState>
   reminderLeadMins: number
+  /** Body stats saved from the fitness calculators. */
+  fitnessProfile?: FitnessProfile
+  /** User-customized weekly workout plan (missing days fall back to defaults). */
+  customPlan?: CustomPlan
 }
 
 export interface AppState {
